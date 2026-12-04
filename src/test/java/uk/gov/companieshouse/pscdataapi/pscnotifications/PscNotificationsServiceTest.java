@@ -202,7 +202,7 @@ class PscNotificationsServiceTest {
         verify(mapper).mapPscNotifications(captor.capture());
         assertEquals(documents, captor.getValue().pscNotifications());
         assertSame(documents.get(0), captor.getValue().firstNotification());
-        assertEquals(1, captor.getValue().activeCount());
+        assertEquals(0, captor.getValue().activeCount());
         assertEquals(1, captor.getValue().ceasedCount());
         assertEquals(1, captor.getValue().inactiveCount());
     }

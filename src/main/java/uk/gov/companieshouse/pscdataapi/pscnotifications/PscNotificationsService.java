@@ -71,7 +71,7 @@ public class PscNotificationsService {
                 .firstNotification(firstNotification)
                 .pscNotifications(documents)
                 .totalResults(totalResults)
-                .activeCount(totalResults - ceasedCount)
+                .activeCount(totalResults - ceasedCount - inactiveCount)
                 .ceasedCount(ceasedCount)
                 .inactiveCount(inactiveCount)
                 .build());
