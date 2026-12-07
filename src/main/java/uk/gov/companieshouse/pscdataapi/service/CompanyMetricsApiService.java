@@ -43,12 +43,10 @@ public class CompanyMetricsApiService {
             // Treat 404 as no metrics; report all other API errors as a bad gateway.
             if (statusCode != 404) {
                 final String msg = "Error calling Company Metrics API endpoint";
-                LOGGER.error(msg, ex, DataMapHolder.getLogMap());
                 throw new BadGatewayException(msg, ex);
             }
         } catch (URIValidationException ex) {
             final String msg = "URI validation error when calling Company Metrics API";
-            LOGGER.info(msg, DataMapHolder.getLogMap());
             throw new InternalDataException(msg, ex);
         }
 
