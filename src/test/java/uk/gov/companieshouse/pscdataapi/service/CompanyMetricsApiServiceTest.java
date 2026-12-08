@@ -1,6 +1,7 @@
 package uk.gov.companieshouse.pscdataapi.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -28,6 +29,7 @@ import uk.gov.companieshouse.api.handler.metrics.request.PrivateCompanyMetricsGe
 import uk.gov.companieshouse.api.metrics.MetricsApi;
 import uk.gov.companieshouse.api.model.ApiResponse;
 import uk.gov.companieshouse.pscdataapi.exceptions.BadGatewayException;
+import uk.gov.companieshouse.pscdataapi.exceptions.InternalDataException;
 
 @ExtendWith(MockitoExtension.class)
 class CompanyMetricsApiServiceTest {
@@ -127,18 +129,20 @@ class CompanyMetricsApiServiceTest {
     }
 
     @Test
-    void shouldThrowBadGatewayExceptionWhenURIValidationExceptionCaught() throws Exception {
+    void shouldThrowInternalDataExceptionWhenURIValidationExceptionCaught() throws Exception {
         // given
+        URIValidationException uriValidationException = new URIValidationException("Invalid URI");
         when(supplier.get()).thenReturn(client);
         when(client.privateCompanyMetricsResourceHandler()).thenReturn(privateCompanyMetricsResourceHandler);
         when(privateCompanyMetricsResourceHandler.getCompanyMetrics(anyString())).thenReturn(privateCompanyMetricsGet);
-        when(privateCompanyMetricsGet.execute()).thenThrow(URIValidationException.class);
+        when(privateCompanyMetricsGet.execute()).thenThrow(uriValidationException);
 
         // when
-        Executable executable = () -> service.getCompanyMetrics(COMPANY_NUMBER);
+        InternalDataException exception = assertThrows(
+                InternalDataException.class, () -> service.getCompanyMetrics(COMPANY_NUMBER));
 
         // then
-        assertThrows(BadGatewayException.class, executable);
+        assertSame(uriValidationException, exception.getCause());
         verify(privateCompanyMetricsResourceHandler).getCompanyMetrics(URL);
     }
 
