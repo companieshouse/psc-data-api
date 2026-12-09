@@ -6,7 +6,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import uk.gov.companieshouse.api.psc_notifications.DateOfBirth;
 import uk.gov.companieshouse.api.psc_notifications.NotificationList;
-import uk.gov.companieshouse.api.psc_notifications.NotificationListLinkTypes;
 import uk.gov.companieshouse.api.psc_notifications.PscNotificationSummary;
 import uk.gov.companieshouse.pscdataapi.models.Links;
 import uk.gov.companieshouse.pscdataapi.models.PscData;
