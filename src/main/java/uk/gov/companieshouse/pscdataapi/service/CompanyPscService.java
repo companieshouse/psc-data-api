@@ -90,11 +90,12 @@ public class CompanyPscService {
             throw new ConflictException(msg);
         }
 
+        PscDocument existingDocument = repository.findById(notificationId).orElse(null);
         PscDocument document = transformer.transformPscOnInsert(notificationId, requestBody);
-        save(notificationId, document);
-        if (document.getPscId() != null && document.getPreviousPscId() != null
-            && !document.getPscId().equals(document.getPreviousPscId())) {
-            pscMergeProducer.invokePscMerge(document.getPscId(), document.getPreviousPscId());
+        String previousPscIdForMerge = getPreviousPscIdForMerge(existingDocument, document);
+        save(document, existingDocument);
+        if (document.getPscId() != null && previousPscIdForMerge != null) {
+            pscMergeProducer.invokePscMerge(document.getPscId(), previousPscIdForMerge);
         }
         chsKafkaApiService.invokeChsKafkaApi(requestBody.getExternalData().getCompanyNumber(), notificationId,
                 requestBody.getExternalData().getData().getKind());
@@ -313,17 +314,12 @@ public class CompanyPscService {
         return pscDocuments.isEmpty();
     }
 
-    private void save(final String notificationId, PscDocument document) {
-        Optional.ofNullable(getCreatedFromCurrentRecord(notificationId))
+    private void save(PscDocument document, PscDocument existingDocument) {
+        Optional.ofNullable(existingDocument)
+                .map(PscDocument::getCreated)
                 .ifPresentOrElse(document::setCreated, () -> document.setCreated(new Created().setAt(LocalDateTime.now())));
 
         repository.save(document);
-    }
-
-    private Created getCreatedFromCurrentRecord(final String notificationId) {
-        return repository.findById(notificationId)
-                .map(PscDocument::getCreated)
-                .orElse(null);
     }
 
 
@@ -438,6 +434,24 @@ public class CompanyPscService {
             LOGGER.error(msg, DataMapHolder.getLogMap());
             throw new ConflictException(msg);
         }
+    }
+
+    private String getPreviousPscIdForMerge(PscDocument existing, PscDocument updated) {
+        String newPscId = updated.getPscId();
+        String deltaPreviousPscId = updated.getPreviousPscId();
+        if (newPscId == null) {
+            return null;
+        }
+        if (deltaPreviousPscId != null && !newPscId.equals(deltaPreviousPscId)) {
+            return deltaPreviousPscId;
+        }
+        if (newPscId.equals(deltaPreviousPscId)
+            && existing != null
+            && existing.getPscId() != null
+            && !newPscId.equals(existing.getPscId())) {
+            return existing.getPscId();
+        }
+        return null;
     }
 }
 
