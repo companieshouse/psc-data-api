@@ -1070,6 +1070,28 @@ class CompanyPscServiceTest {
         assertEquals(expected, actual);
     }
 
+    @Test
+    void shouldUpdateWithMatchingIncomingIdsAndDifferentStoredIdPublishesMerge() {
+        PscDocument existingDocument = new PscDocument();
+        existingDocument.setPscId("pscId124");
+
+        pscDocument.setPscId("pscId123");
+        pscDocument.setPreviousPscId("pscId123");
+
+        when(repository.findUpdatedPsc(eq(NOTIFICATION_ID), anyString()))
+                .thenReturn(List.of());
+        when(repository.findById(NOTIFICATION_ID))
+                .thenReturn(Optional.of(existingDocument));
+        when(transformer.transformPscOnInsert(NOTIFICATION_ID, request))
+                .thenReturn(pscDocument);
+
+        service.insertPscRecord(request);
+
+        verify(repository).save(pscDocument);
+        verify(pscMergeProducer).invokePscMerge("pscId123", "pscId124");
+        verify(chsKafkaApiService).invokeChsKafkaApi(any(), any(), any());
+    }
+
     private static Stream<Arguments> nullCompanyMetricsPscDataArgs() {
         return Stream.of(
                 Arguments.of(Named.of("Metrics with counts but no psc data",
