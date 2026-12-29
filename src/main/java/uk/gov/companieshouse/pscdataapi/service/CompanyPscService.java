@@ -32,6 +32,7 @@ import uk.gov.companieshouse.logging.Logger;
 import uk.gov.companieshouse.logging.LoggerFactory;
 import static uk.gov.companieshouse.pscdataapi.PscDataApiApplication.APPLICATION_NAME_SPACE;
 import uk.gov.companieshouse.pscdataapi.api.ChsKafkaApiService;
+import uk.gov.companieshouse.pscdataapi.exceptions.BadRequestException;
 import uk.gov.companieshouse.pscdataapi.exceptions.ConflictException;
 import uk.gov.companieshouse.pscdataapi.exceptions.NotFoundException;
 import uk.gov.companieshouse.pscdataapi.kafka.PscMergeProducer;
@@ -83,6 +84,9 @@ public class CompanyPscService {
 
     public void insertPscRecord(FullRecordCompanyPSCApi requestBody) {
         final String notificationId = requestBody.getExternalData().getNotificationId();
+        if (notificationId == null) {
+            throw new BadRequestException("Bad request - notificationID is null");
+        }
         boolean isLatestRecord = isLatestRecord(notificationId, requestBody.getInternalData().getDeltaAt());
         if (!isLatestRecord) {
             final String msg = "Received stale delta";

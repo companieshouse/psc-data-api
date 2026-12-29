@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -142,6 +143,15 @@ class CompanyPscServiceTest {
         assertEquals(dateString, dateCaptor.getValue());
         assertNotNull(pscDocument.getCreated().getAt());
     }
+
+        @Test
+        void insertPscRecordWithNullNotificationIdThrowsBadRequest() {
+                request.getExternalData().setNotificationId(null);
+
+                assertThrows(BadRequestException.class, () -> service.insertPscRecord(request));
+
+                verifyNoInteractions(repository);
+        }
 
     @Test
     void insertUpdatePscRecordSavesPsc() {
