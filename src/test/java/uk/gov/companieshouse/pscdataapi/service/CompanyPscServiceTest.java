@@ -33,6 +33,7 @@ import org.mockito.Mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -142,6 +143,15 @@ class CompanyPscServiceTest {
         assertEquals(dateString, dateCaptor.getValue());
         assertNotNull(pscDocument.getCreated().getAt());
     }
+
+        @Test
+        void insertPscRecordWithNullNotificationIdThrowsBadRequest() {
+                request.getExternalData().setNotificationId(null);
+
+                assertThrows(BadRequestException.class, () -> service.insertPscRecord(request));
+
+                verifyNoInteractions(repository);
+        }
 
     @Test
     void insertUpdatePscRecordSavesPsc() {
@@ -1068,6 +1078,28 @@ class CompanyPscServiceTest {
 
         // then
         assertEquals(expected, actual);
+    }
+
+    @Test
+    void shouldUpdateWithMatchingIncomingIdsAndDifferentStoredIdPublishesMerge() {
+        PscDocument existingDocument = new PscDocument();
+        existingDocument.setPscId("pscId124");
+
+        pscDocument.setPscId("pscId123");
+        pscDocument.setPreviousPscId("pscId123");
+
+        when(repository.findUpdatedPsc(eq(NOTIFICATION_ID), anyString()))
+                .thenReturn(List.of());
+        when(repository.findById(NOTIFICATION_ID))
+                .thenReturn(Optional.of(existingDocument));
+        when(transformer.transformPscOnInsert(NOTIFICATION_ID, request))
+                .thenReturn(pscDocument);
+
+        service.insertPscRecord(request);
+
+        verify(repository).save(pscDocument);
+        verify(pscMergeProducer).invokePscMerge("pscId123", "pscId124");
+        verify(chsKafkaApiService).invokeChsKafkaApi(any(), any(), any());
     }
 
     private static Stream<Arguments> nullCompanyMetricsPscDataArgs() {
