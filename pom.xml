@@ -16,8 +16,9 @@
   <properties>
     <java.version>21</java.version>
     <start-class>uk.gov.companieshouse.pscdataapi.PscDataApiApplication</start-class>
-    <spring-boot-dependencies.version>4.1.2</spring-boot-dependencies.version>
+    <spring-boot-dependencies.version>4.1.3</spring-boot-dependencies.version>
     <spring-boot-maven-plugin.version>4.1.2</spring-boot-maven-plugin.version>
+    <kafka-clients.version>4.3.2</kafka-clients.version>
     <maven.compiler.source>${java.version}</maven.compiler.source>
     <maven.compiler.target>${java.version}</maven.compiler.target>
     <maven-failsafe-plugin.version>3.6.1</maven-failsafe-plugin.version>
@@ -36,7 +37,7 @@
     <opentelemetry.logback.appender.version>2.33.1-alpha</opentelemetry.logback.appender.version>
     <private-api-sdk-java.version>7.2.50</private-api-sdk-java.version>
     <api-sdk-java.version>7.2.10</api-sdk-java.version>
-    <ch-dependency-bom.version>0.1.43</ch-dependency-bom.version>
+    <ch-dependency-bom.version>0.1.46</ch-dependency-bom.version>
 
     <!-- tests -->
     <io-cucumber.version>7.23.0</io-cucumber.version> <!-- Higher version not compatible with junit engine at time of comment -->
@@ -58,6 +59,11 @@
         <version>${ch-dependency-bom.version}</version>
         <type>pom</type>
         <scope>import</scope>
+      </dependency>
+      <dependency>
+          <groupId>org.apache.kafka</groupId>
+          <artifactId>kafka-clients</artifactId>
+          <version>${kafka-clients.version}</version>
       </dependency>
       <dependency>
         <groupId>io.opentelemetry.instrumentation</groupId>
@@ -265,7 +271,6 @@
     <dependency>
       <groupId>org.mapstruct</groupId>
       <artifactId>mapstruct</artifactId>
-      <version>${org.mapstruct.version}</version>
     </dependency>
   </dependencies>
 
